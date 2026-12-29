@@ -1,10 +1,11 @@
 cff-version: 1.2.0
-message: "If you use these measurements or benchmark programs, please cite the accompanying report and identify the Git commit you used."
+message: "If you use these measurements or benchmark programs, please cite the Zenodo preprint and identify the Git commit you used."
 type: software
 title: "BloodBench — Blood 0.0.25, C, C++, Rust, Python and JavaScript benchmarks"
 authors:
   - family-names: Ghosh
     given-names: Ranasurya
+    orcid: "https://orcid.org/0009-0002-3733-9545"
 repository-code: "https://github.com/NuclearVenom/BloodBench"
 url: "https://github.com/NuclearVenom/BloodBench"
 abstract: >-
@@ -22,9 +23,15 @@ keywords:
   - Windows
 preferred-citation:
   type: report
+  status: preprint
   title: "An Empirical Evaluation of Blood 0.0.25"
   authors:
     - family-names: Ghosh
       given-names: Ranasurya
+      orcid: "https://orcid.org/0009-0002-3733-9545"
+  publisher:
+    name: Zenodo
   year: 2026
-  url: "https://github.com/NuclearVenom/BloodBench/blob/main/paper/Blood-0.0.25-Ranasurya-Ghosh.pdf"
+  date-published: "2026-12-29"
+  doi: "10.5281/zenodo.25756460"
+  url: "https://doi.org/10.5281/zenodo.25756460"

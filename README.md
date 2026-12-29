@@ -2,6 +2,8 @@
 
 **How does [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) compare with C, C++, Rust, Python and JavaScript?** This repository contains the source code, measurements and analysis for [*An Empirical Evaluation of Blood 0.0.25*](paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) by **Ranasurya Ghosh**.
 
+**Zenodo DOI** [10.5281/zenodo.25756460](https://doi.org/10.5281/zenodo.25756460) · **Author ORCID** [0009-0002-3733-9545](https://orcid.org/0009-0002-3733-9545)
+
 [Read the paper · 58 pages](paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Download the PDF](https://github.com/NuclearVenom/BloodBench/raw/refs/heads/main/paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Run the suite](#run-the-benchmarks) · [Verify the results](#verify-the-results) · [Cite this work](#citation)
 
 | Languages | Workload families | Primary tasks | Serial controls | Programs per host | Timed launches |
@@ -235,23 +237,25 @@ cd ..
 python tools/link_paper.py
 ```
 
-The report generator targets the archived sessions. Revisit all fixed examples before adapting it to new data. The final command adds the clickable GitHub link to page one in `paper/` and checks that the rest of the rendered paper and the embedded archive are unchanged. Rebuilding can change PDF timestamps. The older Linux-only report scripts in `study/linux` are retained for provenance.
+The report generator targets the archived sessions. Revisit all fixed examples before adapting it to new data. The final command links the repository, author ORCID and Zenodo DOI on page one, writes the identifiers to the PDF metadata and saves the result in `paper/`. It checks that the remaining pages and embedded archive are unchanged. Rebuilding can change PDF timestamps. The older Linux-only report scripts in `study/linux` are retained for provenance.
 
 </details>
 
 ## Citation
 
-Ranasurya Ghosh (2026). [*An Empirical Evaluation of Blood 0.0.25*](paper/Blood-0.0.25-Ranasurya-Ghosh.pdf). Technical report, BloodBench.
+[Ranasurya Ghosh](https://orcid.org/0009-0002-3733-9545) (2026). *An Empirical Evaluation of Blood 0.0.25* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.25756460](https://doi.org/10.5281/zenodo.25756460)
 
 Use GitHub’s **Cite this repository** menu or [CITATION.cff](CITATION.cff). For exact reproduction, also record the commit from `git rev-parse HEAD`.
 
 ```bibtex
 @misc{ghosh2026bloodbench,
-  author = {Ghosh, Ranasurya},
-  title  = {An Empirical Evaluation of {Blood} 0.0.25},
-  year   = {2026},
-  note   = {Technical report, BloodBench},
-  url    = {https://github.com/NuclearVenom/BloodBench}
+  author    = {Ghosh, Ranasurya},
+  title     = {An Empirical Evaluation of {Blood} 0.0.25},
+  year      = {2026},
+  publisher = {Zenodo},
+  note      = {Preprint},
+  doi       = {10.5281/zenodo.25756460},
+  url       = {https://doi.org/10.5281/zenodo.25756460}
 }
 ```
 
