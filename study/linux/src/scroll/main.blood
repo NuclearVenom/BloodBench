@@ -1,0 +1,44 @@
+namespace bench
+
+extern service Screen { fn ui(opcode:i64, x:i64, y:i64, width:i64, height:i64, color:i64) -> i64 = "screen_ui"; }
+
+fn kernel(seed: i64) -> f64 needs { Screen } {
+    Screen.ui(0i64, 0i64, 0i64, 0i64, 0i64, 0i64)
+    let top: i64 = 0i64
+    for frame in 0i64..150i64 {
+        let delta: i64 = Screen.ui(3i64, ((frame + seed) % 19i64), 0i64, 0i64, 0i64, 0i64)
+        top = ((top + delta) % 9990i64)
+        Screen.ui(1i64, 0i64, 0i64, 480i64, 320i64, 1186348i64)
+        for i in 0i64..10i64 {
+            let y: i64 = (10i64 + (30i64 * i))
+            let row: i64 = (top + i)
+            let c: i64 = 2376531i64
+            if (i == (frame % 10i64)) {
+                c = 4087140i64
+            }
+            Screen.ui(1i64, 14i64, y, 444i64, 27i64, c)
+            Screen.ui(1i64, 25i64, (y + 8i64), (50i64 + (row % 109i64)), 10i64, 13163243i64)
+            Screen.ui(1i64, 218i64, (y + 10i64), 215i64, 6i64, 1186348i64)
+            Screen.ui(1i64, 218i64, (y + 10i64), ((row * 53i64) % 215i64), 6i64, 5684154i64)
+        }
+        Screen.ui(1i64, 465i64, (8i64 + ((top * 270i64) / 10000i64)), 5i64, 30i64, 16343893i64)
+        if ((frame + 1i64) < 150i64) {
+            Screen.ui(2i64, 0i64, 0i64, 0i64, 0i64, 0i64)
+        }
+    }
+    return (Screen.ui(4i64, 0i64, 0i64, 0i64, 0i64, 0i64)).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    provide { Screen } {
+        for trial in 0i64..rounds {
+            let seed = base + trial
+            let t = std.perf.now_ns()
+            let answer = kernel(seed)
+            let elapsed = std.perf.now_ns() - t
+            std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+        }
+    }
+}

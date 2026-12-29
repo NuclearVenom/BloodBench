@@ -1,0 +1,77 @@
+{
+  "host": {
+    "os": "Windows",
+    "build": 26320,
+    "platform_version": [
+      10,
+      0,
+      26100
+    ],
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+    "target": "x86_64-pc-windows-msvc",
+    "architecture": "AMD64",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cpu_count": 16,
+    "ram_bytes": 14760665088,
+    "available_bytes": 2729299968,
+    "ac_online": 1,
+    "battery_percent": 98,
+    "battery_saver": 0
+  },
+  "reference_sha256": "4acee4baa1f44b8822e72f667bf2dd78f29982dced841e5f1837917ec94670db",
+  "workloads_sha256": "d39e4925cc3b588ab4a7523db863fd561c2eafa995c38450bbdf68c40b72fe9e",
+  "settings": {
+    "affinity": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "workers": 4,
+    "timing_blocks": 11,
+    "order_seed": 59673,
+    "seeds": [
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "target_cpu": "x86-64-v3",
+    "SDL_VIDEODRIVER": "dummy",
+    "platform": "Windows x64",
+    "memory_metric": "peak job commit",
+    "wall_timer": "QueryPerformanceCounter"
+  },
+  "versions": {
+    "python": "3.12.10",
+    "vc_tools": "14.51.36231",
+    "windows_sdk": "10.0.26100.0\\",
+    "sdl": "2.32.4",
+    "koffi": "3.5.1",
+    "blood": "blood 0.0.25 (#02fef4fd, store vintage #e480e909)",
+    "clang": "clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)",
+    "lld-link": "LLD 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "node": "v24.22.3",
+    "numpy": "2.3.5",
+    "pillow": "12.1.1"
+  }
+}

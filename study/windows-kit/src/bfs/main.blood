@@ -1,0 +1,39 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 150000i64
+    let dist = Vec.filled<i64>((n).to_u64(), 0)
+    let q = Vec.filled<i64>((n).to_u64(), 0)
+    q[(0i64).to_u64()] = seed
+    dist[(seed).to_u64()] = 1i64
+    let head: i64 = 0i64
+    let count: i64 = 1i64
+    let total: i64 = 0i64
+    while (head < count) {
+        let u: i64 = q[(head).to_u64()]
+        head = (head + 1i64)
+        total = (total + (dist[(u).to_u64()] * (u + 1i64)))
+        for k in 0i64..5i64 {
+            let v: i64 = ((((u * (1i64 + (k * 12i64))) + 1i64) + (k * 7919i64)) % n)
+            if (dist[(v).to_u64()] == 0i64) {
+                dist[(v).to_u64()] = (dist[(u).to_u64()] + 1i64)
+                q[(count).to_u64()] = v
+                count = (count + 1i64)
+            }
+        }
+    }
+    return (total).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

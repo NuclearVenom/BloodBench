@@ -1,0 +1,43 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 960i64
+    let row = Vec.filled<i64>(((n + 1i64)).to_u64(), 0)
+    for k in 0i64..(n + 1i64) {
+        row[(k).to_u64()] = k
+    }
+    for i in 1i64..(n + 1i64) {
+        let last: i64 = (i - 1i64)
+        row[(0i64).to_u64()] = i
+        let x: i64 = (((i * i) + (seed * i)) % 23i64)
+        for j in 1i64..(n + 1i64) {
+            let old: i64 = row[(j).to_u64()]
+            let cost: i64 = last
+            if (x != (((j * 73i64) + (j * j)) % 23i64)) {
+                cost = (cost + 1i64)
+            }
+            if ((row[((j - 1i64)).to_u64()] + 1i64) < cost) {
+                cost = (row[((j - 1i64)).to_u64()] + 1i64)
+            }
+            if ((old + 1i64) < cost) {
+                cost = (old + 1i64)
+            }
+            row[(j).to_u64()] = cost
+            last = old
+        }
+    }
+    return (row[(n).to_u64()]).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

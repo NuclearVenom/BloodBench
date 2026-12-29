@@ -1,0 +1,43 @@
+namespace bench
+
+
+fn kernel(seed: i64, shard: i64) -> f64 {
+    let lo: i64 = ((9000000i64 + (shard * 8000i64)) + (seed * 997i64))
+    let s: i64 = 0i64
+    for i in lo..(lo + 8000i64) {
+        if ((i % 2i64) == 1i64) {
+            let d: i64 = 3i64
+            while (((d * d) <= i) && ((i % d) != 0i64)) {
+                d = (d + 2i64)
+            }
+            if ((d * d) > i) {
+                s = (s + i)
+            }
+        }
+    }
+    return (s).to_f64()
+}
+
+fn run(seed:i64) -> f64 needs { std.tasks.Tasks } {
+    scope {
+        let t0 = fork { kernel(seed,0) }
+        let t1 = fork { kernel(seed,1) }
+        let t2 = fork { kernel(seed,2) }
+        let t3 = fork { kernel(seed,3) }
+        let x = std.tasks.Task.join_ok(move t0) + std.tasks.Task.join_ok(move t1)
+        x + std.tasks.Task.join_ok(move t2) + std.tasks.Task.join_ok(move t3)
+    }
+}
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    provide { std.tasks.PoolTasks } {
+        for trial in 0i64..rounds {
+            let seed = base + trial
+            let t = std.perf.now_ns()
+            let answer = run(seed)
+            let elapsed = std.perf.now_ns() - t
+            std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+        }
+    }
+}

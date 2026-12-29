@@ -1,0 +1,60 @@
+BLOODBENCH   /   NATIVE WINDOWS x64   /   RUNNER 3   /   BLOOD 0.0.25
+
+1. Choose Extract All in File Explorer. Use a new local folder such as
+   C:\Bench3. Open the extracted BloodBench folder. Keep its files together.
+   The runner finds packages verified by the old version automatically.
+
+2. Plug in the laptop and close heavy apps. Double-click Run-Benchmarks.cmd.
+   The script checks dependencies first. If the Windows build tools are
+   missing, it offers to install them with WinGet. Approve the installer
+   prompts if you want it to proceed. If an installer requests a restart,
+   restart Windows and run the same file again.
+
+3. Leave the laptop awake and on AC power. The build and benchmark run
+   unattended after setup. Rendering and GUI tests run offscreen.
+
+4. Wait for FULL RUN COMPLETE. In the results folder, send the newest
+   Blood-Windows-full-*.zip back in this chat. The raw files are also
+   available beside it in a folder of the same name. Nothing is uploaded.
+   Keep the separate .local.log file private unless you have reviewed it.
+
+IF YOUR CONNECTION DROPS
+
+When SETUP PAUSED appears, reconnect, then press Enter in the same window.
+You can retry as many times as needed. To leave and return later, type S,
+press Enter, and reopen the same launcher when you are ready.
+
+The runner verifies cached packages and resumes a partial file when the
+server supports it. Otherwise it restarts only that file. WinGet controls
+its own installer downloads. Leave the cache in place. The original
+version discarded an unfinished file, so that file may need to restart
+once. No files from the old results folder need to be copied.
+
+Progress bars count downloaded or verified bytes, programs built, launches
+completed and final checks. Each stage has its own bar. After the portable
+packages are verified the remaining benchmark runs offline. Save and exit
+applies to setup. Closing the window during timing requires a fresh run.
+
+OTHER LAUNCHERS
+
+Check-Dependencies.cmd   Offline check only. Missing cached packages are
+                         expected before first use.
+Quick-Test.cmd           Optional setup and 24-program test. This creates
+                         a separate ZIP with "quick" in its name.
+
+REQUIREMENTS
+
+64-bit Windows 10 or 11 on an x86-64-v3 CPU with AVX2. Four available
+logical processors. Standard Windows PowerShell 5.1. Internet for first
+setup. Allow 4 GiB free for the run, plus space for Windows build tools
+if needed. Windows build tools can require several additional GB.
+No WSL, Linux distribution, Python installation or npm setup is needed.
+
+If WinGet is unavailable, install App Installer from the Microsoft Store,
+or use the manual setup in README.md. If you already have Visual Studio,
+use Visual Studio Installer > Modify > Desktop development with C++ and
+include the MSVC x64/x86 tools plus a Windows 10 or 11 SDK.
+
+An INCOMPLETE result is a diagnostic only. Check the last lines in the
+window and the .local.log beside the results before retrying. A new run
+creates its own results folder.

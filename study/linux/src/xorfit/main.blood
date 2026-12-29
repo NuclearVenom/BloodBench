@@ -1,0 +1,61 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let a = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let b = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let c = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let w = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let h = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let g = Vec.filled<f64>((8i64).to_u64(), 0.0)
+    let bias: f64 = 0.0
+    for j in 0i64..8i64 {
+        a[(j).to_u64()] = (((((seed + (j * 17i64)) % 37i64) - 18i64)).to_f64() / 32.0)
+        b[(j).to_u64()] = (((((seed + (j * 13i64)) % 29i64) - 14i64)).to_f64() / 32.0)
+        c[(j).to_u64()] = (((((seed + (j * 3i64)) % 17i64) - 8i64)).to_f64() / 32.0)
+        w[(j).to_u64()] = (((((seed + (j * 11i64)) % 23i64) - 11i64)).to_f64() / 32.0)
+    }
+    let loss: f64 = 0.0
+    for epoch in 0i64..4000i64 {
+        loss = 0.0
+        for i in 0i64..4i64 {
+            let x: f64 = ((i % 2i64)).to_f64()
+            let y: f64 = ((i / 2i64)).to_f64()
+            let target: f64 = ((x + y) - ((2.0 * x) * y))
+            let pred: f64 = bias
+            for j in 0i64..8i64 {
+                let z: f64 = (((a[(j).to_u64()] * x) + (b[(j).to_u64()] * y)) + c[(j).to_u64()])
+                let mag: f64 = z
+                if (z < 0.0) {
+                    mag = (-z)
+                }
+                g[(j).to_u64()] = (1.0 / (1.0 + mag))
+                h[(j).to_u64()] = (z * g[(j).to_u64()])
+                pred = (pred + (w[(j).to_u64()] * h[(j).to_u64()]))
+            }
+            let err: f64 = (pred - target)
+            loss = (loss + (err * err))
+            for j in 0i64..8i64 {
+                let delta: f64 = ((((0.045 * err) * w[(j).to_u64()]) * g[(j).to_u64()]) * g[(j).to_u64()])
+                a[(j).to_u64()] = (a[(j).to_u64()] - (delta * x))
+                b[(j).to_u64()] = (b[(j).to_u64()] - (delta * y))
+                c[(j).to_u64()] = (c[(j).to_u64()] - delta)
+                w[(j).to_u64()] = (w[(j).to_u64()] - ((0.045 * err) * h[(j).to_u64()]))
+            }
+            bias = (bias - (0.045 * err))
+        }
+    }
+    return (((loss * 100000.0) + w[(0i64).to_u64()]) + a[(3i64).to_u64()])
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

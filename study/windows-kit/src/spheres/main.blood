@@ -1,0 +1,51 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let pixels = Vec.filled<i64>(((256i64 * 168i64)).to_u64(), 0)
+    for j in 0i64..168i64 {
+        for i in 0i64..256i64 {
+            let x: f64 = (((i - 128i64)).to_f64() / 165.0)
+            let y: f64 = (((j - 84i64)).to_f64() / 165.0)
+            let mag: f64 = (((x * x) + (y * y)) + 1.0)
+            let best: f64 = 1000.0
+            let color: i64 = (25i64 + (j / 4i64))
+            for k in 0i64..6i64 {
+                let a: f64 = (((((k % 3i64) - 1i64)).to_f64() * 1.45) + (((seed % 7i64)).to_f64() * 0.018))
+                let b: f64 = ((((2i64 * (k / 3i64)) - 1i64)).to_f64() * 0.67)
+                let c: f64 = (3.9 + (0.13 * (k).to_f64()))
+                let dot: f64 = (((a * x) + (b * y)) + c)
+                let disc: f64 = ((dot * dot) - (mag * ((((a * a) + (b * b)) + (c * c)) - 0.41)))
+                if (disc > 0.0) {
+                    let t: f64 = ((dot - std.f64.sqrt(disc)) / mag)
+                    if (t < best) {
+                        best = t
+                        let light: f64 = ((((a - (t * x)) * 0.45) + ((b - (t * y)) * 0.7)) + ((c - t) * 0.45))
+                        if (light < 0.0) {
+                            light = 0.0
+                        }
+                        color = (58i64 + ((300.0 * light)).to_i64())
+                    }
+                }
+            }
+            pixels[(((j * 256i64) + i)).to_u64()] = color
+        }
+    }
+    let s: i64 = 0i64
+    for p in 0i64..(256i64 * 168i64) {
+        s = (s + (pixels[(p).to_u64()] * ((p % 127i64) + 1i64)))
+    }
+    return (s).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

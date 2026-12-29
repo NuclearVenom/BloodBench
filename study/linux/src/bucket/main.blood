@@ -1,0 +1,38 @@
+namespace bench
+
+
+struct State { x:i64, y:i64, z:i64 }
+fn State.step(mut obj: State, qty: i64) -> i64 {
+    obj.x = (obj.x + obj.y)
+    if (obj.x > obj.z) {
+        obj.x = obj.z
+    }
+    if (qty > obj.x) {
+        return 0i64
+    }
+    obj.x = (obj.x - qty)
+    return qty
+}
+
+fn kernel(seed: i64) -> f64 {
+    let first = State { x: 0i64, y: 13i64, z: 120i64 }
+    let second = State { x: 0i64, y: 11i64, z: 79i64 }
+    let s: i64 = 0i64
+    for i in 0i64..800000i64 {
+        let v: i64 = first.step(((i * seed) % 41i64))
+        s = ((s + second.step(v)) + second.x)
+    }
+    return (s).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

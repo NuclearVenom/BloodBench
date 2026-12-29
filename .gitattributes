@@ -1,0 +1,7 @@
+* text=auto eol=lf
+# Frozen experiment files include a mixture of Windows and Unix line endings.
+# Even a single CR added or removed invalidates the distributed SHA-256 manifests.
+study/** -text !eol
+*.pdf binary
+*.png binary
+*.zip binary

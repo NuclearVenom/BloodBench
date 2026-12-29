@@ -1,0 +1,39 @@
+namespace bench
+
+
+fn part(seed: i64, shard: i64) -> f64 {
+    let s: i64 = 0i64
+    for j in (shard * 50i64)..((shard * 50i64) + 50i64) {
+        for i in 0i64..320i64 {
+            let a: f64 = ((((i - 208i64)).to_f64() / 102.0) + ((seed).to_f64() * 0.0001))
+            let b: f64 = (((j - 100i64)).to_f64() / 102.0)
+            let x: f64 = 0.0
+            let y: f64 = 0.0
+            let k: i64 = 0i64
+            while ((k < 80i64) && (((x * x) + (y * y)) < 4.0)) {
+                let u: f64 = (((x * x) - (y * y)) + a)
+                y = (((2.0 * x) * y) + b)
+                x = u
+                k = (k + 1i64)
+            }
+            s = (s + k)
+        }
+    }
+    return (s).to_f64()
+}
+
+fn kernel(seed: i64) -> f64 {
+    return (((part(seed, 0i64) + part(seed, 1i64)) + part(seed, 2i64)) + part(seed, 3i64))
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

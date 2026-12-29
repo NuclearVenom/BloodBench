@@ -1,0 +1,53 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 80i64
+    let u = Vec.filled<f64>(((n * n)).to_u64(), 0.0)
+    let v = Vec.filled<f64>(((n * n)).to_u64(), 0.0)
+    let a = Vec.filled<f64>(((n * n)).to_u64(), 0.0)
+    let b = Vec.filled<f64>(((n * n)).to_u64(), 0.0)
+    for i in 0i64..(n * n) {
+        u[(i).to_u64()] = 1.0
+        if (((i % n) > 30i64) && ((i % n) < 50i64) && ((i / n) > 30i64) && ((i / n) < 50i64)) {
+            u[(i).to_u64()] = 0.5
+            v[(i).to_u64()] = (0.23 + ((((i * seed) % 17i64)).to_f64() * 0.002))
+        }
+    }
+    for t in 0i64..80i64 {
+        for y in 1i64..(n - 1i64) {
+            for x in 1i64..(n - 1i64) {
+                let j: i64 = ((y * n) + x)
+                let du: f64 = ((((u[((j - 1i64)).to_u64()] + u[((j + 1i64)).to_u64()]) + u[((j - n)).to_u64()]) + u[((j + n)).to_u64()]) - (4.0 * u[(j).to_u64()]))
+                let dv: f64 = ((((v[((j - 1i64)).to_u64()] + v[((j + 1i64)).to_u64()]) + v[((j - n)).to_u64()]) + v[((j + n)).to_u64()]) - (4.0 * v[(j).to_u64()]))
+                let z: f64 = ((u[(j).to_u64()] * v[(j).to_u64()]) * v[(j).to_u64()])
+                a[(j).to_u64()] = (((u[(j).to_u64()] + (0.16 * du)) - z) + (0.035 * (1.0 - u[(j).to_u64()])))
+                b[(j).to_u64()] = (((v[(j).to_u64()] + (0.08 * dv)) + z) - (0.097 * v[(j).to_u64()]))
+            }
+        }
+        for y in 1i64..(n - 1i64) {
+            for x in 1i64..(n - 1i64) {
+                let j: i64 = ((y * n) + x)
+                u[(j).to_u64()] = a[(j).to_u64()]
+                v[(j).to_u64()] = b[(j).to_u64()]
+            }
+        }
+    }
+    let s: f64 = 0.0
+    for i in 0i64..(n * n) {
+        s = (s + (v[(i).to_u64()] * ((1i64 + (i % 43i64))).to_f64()))
+    }
+    return s
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

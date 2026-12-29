@@ -1,0 +1,47 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let pixels = Vec.filled<i64>(((192i64 * 128i64)).to_u64(), 0)
+    for j in 0i64..128i64 {
+        for i in 0i64..192i64 {
+            let dx: f64 = (((i - 96i64)).to_f64() / 128.0)
+            let dy: f64 = (((j - 64i64)).to_f64() / 128.0)
+            let depth: f64 = 1.0
+            let color: i64 = (15i64 + (j / 6i64))
+            for k in 0i64..36i64 {
+                let a: f64 = ((depth * dx) - (((seed - 9i64)).to_f64() * 0.012))
+                let b: f64 = (((depth * dy) * 0.8) + ((depth - 3.0) * 0.6))
+                let c: f64 = (((depth * dy) * 0.6) - ((depth - 3.0) * 0.8))
+                let q: f64 = (std.f64.sqrt(((a * a) + (b * b))) - 0.86)
+                let dist: f64 = (std.f64.sqrt(((q * q) + (c * c))) - 0.27)
+                if (dist < 0.001) {
+                    color = (245i64 - (5i64 * k))
+                    break
+                }
+                depth = (depth + (dist * 0.75))
+                if (depth > 5.0) {
+                    break
+                }
+            }
+            pixels[(((j * 192i64) + i)).to_u64()] = color
+        }
+    }
+    let s: i64 = 0i64
+    for p in 0i64..(192i64 * 128i64) {
+        s = (s + (pixels[(p).to_u64()] * ((p % 127i64) + 1i64)))
+    }
+    return (s).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

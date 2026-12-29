@@ -1,0 +1,47 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 192i64
+    let a = Vec.filled<f64>(((n * n)).to_u64(), 0.0)
+    let b = Vec.filled<f64>((n).to_u64(), 0.0)
+    for i in 0i64..n {
+        b[(i).to_u64()] = ((i + seed)).to_f64()
+        for j in 0i64..n {
+            a[(((i * n) + j)).to_u64()] = (((((((i * 37i64) + (j * 23i64)) + seed) % 29i64) - 14i64)).to_f64() / 32.0)
+        }
+        a[(((i * n) + i)).to_u64()] = (a[(((i * n) + i)).to_u64()] + 120.0)
+    }
+    for k in 0i64..n {
+        for i in (k + 1i64)..n {
+            let q: f64 = (a[(((i * n) + k)).to_u64()] / a[(((k * n) + k)).to_u64()])
+            a[(((i * n) + k)).to_u64()] = q
+            b[(i).to_u64()] = (b[(i).to_u64()] - (q * b[(k).to_u64()]))
+            for j in (k + 1i64)..n {
+                a[(((i * n) + j)).to_u64()] = (a[(((i * n) + j)).to_u64()] - (q * a[(((k * n) + j)).to_u64()]))
+            }
+        }
+    }
+    let s: f64 = 0.0
+    for t in 0i64..n {
+        let i: i64 = ((n - t) - 1i64)
+        for j in (i + 1i64)..n {
+            b[(i).to_u64()] = (b[(i).to_u64()] - (a[(((i * n) + j)).to_u64()] * b[(j).to_u64()]))
+        }
+        b[(i).to_u64()] = (b[(i).to_u64()] / a[(((i * n) + i)).to_u64()])
+        s = (s + (b[(i).to_u64()] * ((i + 1i64)).to_f64()))
+    }
+    return s
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

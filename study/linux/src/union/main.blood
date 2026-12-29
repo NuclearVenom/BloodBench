@@ -1,0 +1,51 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 60000i64
+    let parent = Vec.filled<i64>((n).to_u64(), 0)
+    let size = Vec.filled<i64>((n).to_u64(), 0)
+    for i in 0i64..n {
+        parent[(i).to_u64()] = i
+        size[(i).to_u64()] = 1i64
+    }
+    let x: i64 = seed
+    let s: i64 = 0i64
+    for t in 0i64..200000i64 {
+        x = ((x * 48271i64) % 2147483647i64)
+        let u: i64 = (x % n)
+        x = ((x * 48271i64) % 2147483647i64)
+        let v: i64 = (x % n)
+        while (u != parent[(u).to_u64()]) {
+            parent[(u).to_u64()] = parent[(parent[(u).to_u64()]).to_u64()]
+            u = parent[(u).to_u64()]
+        }
+        while (v != parent[(v).to_u64()]) {
+            parent[(v).to_u64()] = parent[(parent[(v).to_u64()]).to_u64()]
+            v = parent[(v).to_u64()]
+        }
+        if (u != v) {
+            if (size[(u).to_u64()] < size[(v).to_u64()]) {
+                let tmp: i64 = u
+                u = v
+                v = tmp
+            }
+            parent[(v).to_u64()] = u
+            size[(u).to_u64()] = (size[(u).to_u64()] + size[(v).to_u64()])
+        }
+        s = (s + size[(u).to_u64()])
+    }
+    return (s).to_f64()
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

@@ -1,0 +1,34 @@
+The marks on page 2 identify the systems and programming language projects compared in the study. No endorsement is implied. They belong to their respective owners. The source files were rendered with Inkscape at a width of 440 pixels. The Blood wordmark comes from Anomaly's 0.0.25 release tree. The other symbols come from Devicon 2.17.0. Tux was originally created by Larry Ewing using GIMP. The C and JavaScript symbols are community identifiers. See the accompanying project license files and the relevant trademark policies.
+
+blood.png
+https://github.com/anomalyco/blood/blob/v0.0.25/docs/assets/blood.svg
+Source blob 1e996c4a8b09de568366653ac889b04d695b398e
+
+linux.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/linux/linux-original.svg
+Source blob 414a56ae3d5d7776518ac78e11216dd2251b3fe2
+
+windows11.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/windows11/windows11-original.svg
+Source blob 4fbbd4e7ed3caed7dddcac4c258d70f17a0d7992
+
+c.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/c/c-original.svg
+Source blob 5197f2a955aac28583f70a03437e386997a43688
+
+cplusplus.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/cplusplus/cplusplus-original.svg
+Source blob 6cae2226d09d9b41d074169a19955cbffa104698
+
+rust.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/rust/rust-original.svg
+Source blob 3f2c9b0ac251a6660393fa3c87f067c1af0974d1
+
+python.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/python/python-original.svg
+Source blob e0e096a24e59fb9f1e501899389e3905c6c27cd7
+
+javascript.png
+https://github.com/devicons/devicon/blob/v2.17.0/icons/javascript/javascript-original.svg
+Source blob 7975261bd47d0112fab7f5a376e1293e56a55584
+

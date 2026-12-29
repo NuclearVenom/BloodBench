@@ -1,0 +1,53 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let n: i64 = 96i64
+    let x = Vec.filled<f64>((n).to_u64(), 0.0)
+    let y = Vec.filled<f64>((n).to_u64(), 0.0)
+    let u = Vec.filled<f64>((n).to_u64(), 0.0)
+    let v = Vec.filled<f64>((n).to_u64(), 0.0)
+    for i in 0i64..n {
+        x[(i).to_u64()] = ((((((i * 173i64) + seed) % 199i64) - 99i64)).to_f64() / 100.0)
+        y[(i).to_u64()] = ((((((i * i) + (seed * i)) % 211i64) - 105i64)).to_f64() / 100.0)
+        u[(i).to_u64()] = (0.1 * y[(i).to_u64()])
+        v[(i).to_u64()] = ((-0.1) * x[(i).to_u64()])
+    }
+    for t in 0i64..72i64 {
+        for i in 0i64..n {
+            let ax: f64 = 0.0
+            let ay: f64 = 0.0
+            for j in 0i64..n {
+                let dx: f64 = (x[(j).to_u64()] - x[(i).to_u64()])
+                let dy: f64 = (y[(j).to_u64()] - y[(i).to_u64()])
+                let r: f64 = (((dx * dx) + (dy * dy)) + 0.001)
+                let fac: f64 = (1e-05 / (r * std.f64.sqrt(r)))
+                ax = (ax + (fac * dx))
+                ay = (ay + (fac * dy))
+            }
+            u[(i).to_u64()] = (u[(i).to_u64()] + ax)
+            v[(i).to_u64()] = (v[(i).to_u64()] + ay)
+        }
+        for k in 0i64..n {
+            x[(k).to_u64()] = (x[(k).to_u64()] + (0.001 * u[(k).to_u64()]))
+            y[(k).to_u64()] = (y[(k).to_u64()] + (0.001 * v[(k).to_u64()]))
+        }
+    }
+    let s: f64 = 0.0
+    for i in 0i64..n {
+        s = (s + (((x[(i).to_u64()] * x[(i).to_u64()]) + (y[(i).to_u64()] * y[(i).to_u64()])) * ((i + 1i64)).to_f64()))
+    }
+    return s
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "bench"
+    version: "0.1.0"
+    entry: "bench.main"
+    ffi: Ffi { symbols: ["screen_ui"], common: Link { lib_dirs: ["lib"], libs: ["screen"] } }
+}

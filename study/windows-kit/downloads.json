@@ -1,0 +1,38 @@
+{
+  "numpy.whl": [
+    "https://files.pythonhosted.org/packages/2d/57/8aeaf160312f7f489dea47ab61e430b5cb051f59a98ae68b7133ce8fa06a/numpy-2.3.5-cp312-cp312-win_amd64.whl",
+    "86945f2ee6d10cdfd67bcb4069c1662dd711f7e2a4343db5cecec06b87cf31aa"
+  ],
+  "pillow.whl": [
+    "https://files.pythonhosted.org/packages/3d/17/688626d192d7261bbbf98846fc98995726bddc2c945344b65bec3a29d731/pillow-12.1.1-cp312-cp312-win_amd64.whl",
+    "21329ec8c96c6e979cd0dfd29406c40c1d52521a90544463057d2aaa937d66a6"
+  ],
+  "rustc.tar.xz": [
+    "https://static.rust-lang.org/dist/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz",
+    "53cc02e86e43f2c41a73a12f4e585ba17421cb3dab492c88cf92152d0a74ac6e"
+  ],
+  "rust-std.tar.xz": [
+    "https://static.rust-lang.org/dist/rust-std-1.101.0-x86_64-pc-windows-msvc.tar.xz",
+    "449e2e577f4b3418d6e121bd7f17825819ea2c19daae07b8aedfe6ed52d01378"
+  ],
+  "koffi.tgz": [
+    "https://registry.npmjs.org/koffi/-/koffi-3.5.1.tgz",
+    "sha512-pCmXjnf0KQWd0b6mUwQiN0Rgf5DBqKiCDHa/zxNDFuQIOTg42GZPSXNohER/kvwZNFKxLXmFZz4Frv74VsYOkg=="
+  ],
+  "koffi-win32-x64.tgz": [
+    "https://registry.npmjs.org/@koromix/koffi-win32-x64/-/koffi-win32-x64-3.5.1.tgz",
+    "sha512-bQum9wgEKRQKlMSRdbt2AMFO14SJLgOqKiJUdoQLwQXu1Qx9nbj8lAVezayDk68ZbSSI+CyXLQYp0PD2OI06yg=="
+  ],
+  "node.zip": [
+    "https://nodejs.org/dist/v24.22.3/node-v24.22.3-win-x64.zip",
+    "e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f"
+  ],
+  "blood.zip": [
+    "https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-windows-x86_64.zip",
+    "5a1b0c39c73243f5371d05e60f9f9880255f1d8e3b5069a86c4c77f4bf81b914"
+  ],
+  "sdl.zip": [
+    "https://github.com/libsdl-org/SDL/releases/download/release-2.32.4/SDL2-devel-2.32.4-VC.zip",
+    "28681dbef9c31a2bb4af6cbda90fdabc27c7415d65b9393da83d5abd12c4a265"
+  ]
+}

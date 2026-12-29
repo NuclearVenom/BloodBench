@@ -1,0 +1,20 @@
+{
+  "spheres_Blood": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "spheres_C": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "spheres_C++": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "spheres_Rust": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "spheres_Python": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "spheres_JS": "cc00cc957fd0a70a1c3549760f770fe8ea6803be97e74adbc32f796aefcc621f",
+  "torus_Blood": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "torus_C": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "torus_C++": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "torus_Rust": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "torus_Python": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "torus_JS": "8da7d901e58cd92c90ca2fb12cfef1bdd2a71f5dd9a6b5d36514ab893c86f57e",
+  "terrain_Blood": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017",
+  "terrain_C": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017",
+  "terrain_C++": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017",
+  "terrain_Rust": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017",
+  "terrain_Python": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017",
+  "terrain_JS": "4ece54ade59fcb135248f37913d5b811a16b7a753ec8d9105606735b61fad017"
+}

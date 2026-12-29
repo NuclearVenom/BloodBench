@@ -1,0 +1,44 @@
+namespace bench
+
+
+fn kernel(seed: i64) -> f64 {
+    let x = Vec.filled<f64>(((128i64 * 128i64)).to_u64(), 0.0)
+    let w = Vec.filled<f64>((72i64).to_u64(), 0.0)
+    for i in 0i64..(128i64 * 128i64) {
+        x[(i).to_u64()] = (((((i * seed) + (i / 127i64)) % 251i64)).to_f64() / 256.0)
+    }
+    for k in 0i64..72i64 {
+        w[(k).to_u64()] = ((((((k * 31i64) + seed) % 17i64) - 8i64)).to_f64() / 16.0)
+    }
+    let total: f64 = 0.0
+    for c in 0i64..8i64 {
+        let channel: f64 = 0.0
+        for i in 0i64..126i64 {
+            for j in 0i64..126i64 {
+                let z: f64 = 0.01
+                for u in 0i64..3i64 {
+                    for v in 0i64..3i64 {
+                        z = (z + (x[(((((i + u) * 128i64) + j) + v)).to_u64()] * w[((((c * 9i64) + (u * 3i64)) + v)).to_u64()]))
+                    }
+                }
+                if (z > 0.0) {
+                    channel = (channel + z)
+                }
+            }
+        }
+        total = (total + (channel * ((c + 1i64)).to_f64()))
+    }
+    return total
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let base = std.num.parse_i64(std.sys.Env.arg(0) ?? "7") ?? 7
+    let rounds = std.num.parse_i64(std.sys.Env.arg(1) ?? "1") ?? 1
+    for trial in 0i64..rounds {
+        let seed = base + trial
+        let t = std.perf.now_ns()
+        let answer = kernel(seed)
+        let elapsed = std.perf.now_ns() - t
+        std.sys.Stdio.write_out("$seed $answer $elapsed\n")?
+    }
+}
