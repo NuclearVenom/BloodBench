@@ -1,0 +1,4 @@
+# Also install the typefaces and pdfLaTeX packages listed in study/README.md.
+-r ../requirements.txt
+reportlab==4.4.9
+PyMuPDF==1.26.6

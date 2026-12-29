@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use these measurements or benchmark programs, please cite the accompanying report and identify the Git commit you used."
+type: software
+title: "BloodBench — Blood 0.0.25, C, C++, Rust, Python and JavaScript benchmarks"
+authors:
+  - family-names: Ghosh
+    given-names: Ranasurya
+repository-code: "https://github.com/NuclearVenom/BloodBench"
+url: "https://github.com/NuclearVenom/BloodBench"
+abstract: >-
+  A reproducible Linux and Windows benchmark suite for Blood 0.0.25 and
+  five other programming languages. Includes 31 primary workloads, three
+  matched serial controls, program sources, launch records, validation
+  checks and analysis scripts for 4,488 timed process launches.
+keywords:
+  - Blood
+  - programming languages
+  - performance evaluation
+  - benchmarking
+  - reproducibility
+  - Linux
+  - Windows
+preferred-citation:
+  type: report
+  title: "An Empirical Evaluation of Blood 0.0.25"
+  authors:
+    - family-names: Ghosh
+      given-names: Ranasurya
+  year: 2026
+  url: "https://github.com/NuclearVenom/BloodBench/blob/main/paper/Blood-0.0.25-Ranasurya-Ghosh.pdf"
