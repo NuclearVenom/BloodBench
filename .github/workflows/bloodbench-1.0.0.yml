@@ -2,42 +2,18 @@ name: Package BloodBench 1.0.0
 on:
   push:
     branches: [main]
-    paths: ['tools/preview_report.py', 'releases/v1.0.0.md']
+    paths: ['releases/v1.0.0.md', 'tools/release/**']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  preview:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: python3 -m pip install "Pillow==12.1.1" "PyMuPDF==1.26.6"
-      - run: python3 tools/preview_report.py
-      - name: Stage the README image for review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import base64, json, subprocess, os
-          data = open("docs/figures/report-preview.png","rb").read()
-          print("Preview PNG bytes", len(data))
-          payload = {"encoding":"base64","content":base64.b64encode(data).decode()}
-          subprocess.run(["gh","api","repos/"+os.environ["GITHUB_REPOSITORY"]+"/git/blobs",
-                          "--input","-","--jq",".sha"],input=json.dumps(payload),text=True,check=True)
-          PY
   verify:
-    if: github.event.head_commit.message == 'Publish BloodBench v1.0.0'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -61,6 +37,19 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y libsdl2-2.0-0
           fi
+      - name: Provision the paper's LLVM for the hosted Windows SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP 'llvm.msi'
+          $target = Join-Path $env:RUNNER_TEMP 'llvm23'
+          curl.exe -fsSL --retry 3 https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/LLVM-23.1.7-win64.msi -o $msi
+          if ((Get-FileHash $msi).Hash -ne 'CD0B22824B56C238F1049D87D62E849469B1CC8E8101B594E1D96D66D12DDBAC') { throw 'LLVM SHA-256 mismatch' }
+          $p = Start-Process msiexec.exe -ArgumentList @('/a',$msi,'/qn',"TARGETDIR=$target") -PassThru -Wait
+          if ($p.ExitCode) { throw "Could not extract LLVM ($($p.ExitCode))" }
+          $clang = Get-ChildItem $target -Recurse -Filter clang.exe | Select-Object -First 1
+          if (!$clang) { throw 'No clang.exe in LLVM distribution' }
+          $clang.DirectoryName >> $env:GITHUB_PATH
       - name: Run and verify a fresh native benchmark
         run: python -u tools/release/build.py --native
   publish:

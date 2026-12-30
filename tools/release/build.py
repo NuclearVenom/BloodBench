@@ -62,6 +62,19 @@ def windows(root):
                 "[IO.File]::ReadAllBytes($file))).Replace('-','')")
     startup.write_bytes(cmd.replace("\n","\r\n").encode("ascii"))
     shutil.copyfile(HERE/"report.py",engine/"suite"/"report.py")
+    # A current MSVC STL may reject an otherwise working older Clang.
+    wt = engine/"windows_tools.py"
+    detection = patch(wt.read_text(encoding="utf8"), "            clang=d", r"""            if env:
+                cmd=[str(d/'clang.exe'),'--driver-mode=g++','--target=x86_64-pc-windows-msvc',
+                     '-std=c++20','-fsyntax-only','-x','c++','-']
+                test=sp.run(cmd,input=b'#include <vector>\n',env=env,capture_output=True,timeout=40)
+                if test.returncode:
+                    lines=test.stderr.decode('utf-8','replace').splitlines()
+                    reason=next((s for s in lines if 'error:' in s),'C++ headers incompatible')
+                    print('  Skipping',d,reason)
+                    continue
+            clang=d""")
+    wt.write_bytes(detection.encode())
     runner = engine/"runner.py"
     text = runner.read_text(encoding="utf-8")
     text = patch(text, "output=here/'results'", "output=here.parent/'results'")
