@@ -55,6 +55,12 @@ def windows(root):
             continue
         (engine/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(src/name,engine/name)
+    # Use .NET directly so verification does not depend on Get-FileHash autoload.
+    startup = engine/"runtime"/"start.cmd"
+    cmd = patch(startup.read_text(), "(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash",
+                "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash("
+                "[IO.File]::ReadAllBytes($file))).Replace('-','')")
+    startup.write_bytes(cmd.replace("\n","\r\n").encode("ascii"))
     shutil.copyfile(HERE/"report.py",engine/"suite"/"report.py")
     runner = engine/"runner.py"
     text = runner.read_text(encoding="utf-8")
