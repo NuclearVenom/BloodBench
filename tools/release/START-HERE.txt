@@ -1,0 +1,36 @@
+BLOODBENCH 1.0.0   |   Blood 0.0.25   |   Ranasurya Ghosh
+
+Extract the complete folder to a writable local drive. Use one launcher.
+
+  Windows 10/11 x64      Double-click Run-Benchmarks.cmd
+  Linux x86-64           In this folder run: bash Run-Benchmarks.sh
+
+The kit includes the source programs, launcher, analysis and PDF generator.
+It does not include all compilers. Internet is needed during initial setup.
+Review scripts before running. Do not run the benchmark as administrator.
+Use an x86-64-v3 CPU with at least 4 available logical processors and 4 GiB
+free, plus space for system development tools. Plug in and close heavy apps.
+
+Windows includes embedded Python. If prompted, approve Visual C++ build tools,
+the Windows SDK and LLVM via WinGet, or install those tools manually.
+Portable packages total about 276 MiB. Verified downloads are cached under
+%LOCALAPPDATA%\BloodBench. Do not share the local troubleshooting log.
+
+Linux targets Debian 12+ and Ubuntu 24.04+ with cgroup v2, Python 3.11-3.14,
+GCC/G++, Clang, Rust, Node 18+, npm and SDL2. The launcher can offer missing
+packages via apt-get with your consent. It sets up verified Blood 0.0.25 and
+a Python environment in .setup. System compiler versions can vary by host.
+
+On a download interruption, reconnect and press Enter to retry or S to stop.
+Rerun the same launcher to reuse the setup cache. A new timing session always
+starts from scratch. Keep the whole extracted directory together.
+
+After a successful run, open results/<run>/BloodBench-results.pdf. The adjacent
+results/<run>.zip includes the same PDF, measurements, checks, machine details,
+status and checksums. No result is uploaded. Review the contents before sharing.
+Only use mode full and status complete. Each complete run has 204 programs,
+204 validation launches and 2,244 timed launches. Linux peak RSS differs from
+Windows peak job commit. Build and first-run durations are automated metrics.
+
+Study and citation  https://doi.org/10.5281/zenodo.25756460
+Source and issues   https://github.com/NuclearVenom/BloodBench
