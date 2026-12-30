@@ -142,6 +142,29 @@ def package(osname):
     return path
 
 
+def test_archives(archives):
+    """Check extracted files and run the offline tests against the packaged runner."""
+    with tempfile.TemporaryDirectory(prefix="BloodBench packaging ") as tmp:
+        for platform, archive in archives.items():
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(tmp)
+            root = Path(tmp)/archive.stem
+            engine = root/"engine"
+            verify(root if platform=="Linux" else engine,
+                   "SHA256SUMS" if platform=="Linux" else "SOURCE_SHA256.txt")
+            assert len(list(engine.glob("src/*/main.*"))) == 204
+            assert not (root/"results").exists()
+            assert not list(engine.rglob("runs.jsonl"))
+            assert not list(engine.rglob("*.pdf"))
+            assert len(list(root.glob("Run-Benchmarks.*"))) == 1
+            if platform=="Windows":
+                shutil.copytree(STUDY/"windows-kit"/"tests",engine/"tests")
+                subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"],
+                               cwd=engine,check=True)
+            else:
+                assert (root/"Run-Benchmarks.sh").read_bytes().startswith(b"#!/usr/bin/env bash\n")
+
+
 def native(archive):
     from validate import inspect
     # Test an extracted kit, including a path containing spaces.
@@ -175,6 +198,7 @@ if __name__ == "__main__":
     (DIST/"SHA256SUMS").write_bytes("".join(digest(a)+"  "+a.name+"\n" for a in archives.values()).encode())
     if args.test:
         from validate import fixtures
+        test_archives(archives)
         fixtures()
         if sys.platform != "win32":
             subprocess.run(["bash","-n",HERE/"Run-Benchmarks.sh"],check=True)

@@ -13,32 +13,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025]
+        include:
+          - os: ubuntu-24.04
+            platform: Linux
+          - os: windows-2025
+            platform: Windows
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install "Pillow==12.1.1" "pypdf>=5,<8" "PyMuPDF==1.26.6"
       - run: python tools/release/build.py --test
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preview-${{ matrix.os }}
-          path: dist/*-example.pdf
-          if-no-files-found: error
       - name: Ensure the test host has SDL
-        if: runner.os == 'Linux'
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Linux'
         run: |
           if ! python -c "import ctypes; ctypes.CDLL('libSDL2-2.0.so.0')"; then
             sudo apt-get update
             sudo apt-get install -y libsdl2-2.0-0
           fi
       - name: Provision the paper's LLVM for the hosted Windows SDK
-        if: runner.os == 'Windows'
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
         shell: pwsh
         run: |
           $msi = Join-Path $env:RUNNER_TEMP 'llvm.msi'
@@ -51,19 +50,36 @@ jobs:
           if (!$clang) { throw 'No clang.exe in LLVM distribution' }
           $clang.DirectoryName >> $env:GITHUB_PATH
       - name: Run and verify a fresh native benchmark
+        if: github.event_name == 'workflow_dispatch'
         run: python -u tools/release/build.py --native
+      - uses: actions/upload-artifact@v6
+        with:
+          name: kit-${{ matrix.platform }}
+          path: dist/BloodBench-1.0.0-${{ matrix.platform }}-x64.zip
+          compression-level: 0
+          if-no-files-found: error
   publish:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish BloodBench v1.0.0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish BloodBench v1.0.0'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: python3 tools/release/build.py
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: kit-*
+          path: dist
+          merge-multiple: true
+      - name: Match the two archives validated by full native runs
+        run: |
+          cd dist
+          cp ../releases/v1.0.0.sha256 SHA256SUMS
+          sha256sum -c SHA256SUMS
+          test "$(find . -maxdepth 1 -type f -name '*.zip' | wc -l)" -eq 2
       - name: Publish v1.0.0 at this tested revision
         env:
           GH_TOKEN: ${{ github.token }}
