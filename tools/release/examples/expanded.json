@@ -1,0 +1,41 @@
+{
+  "include": null,
+  "exclude": [],
+  "changes": [
+    {
+      "edit": "lcg",
+      "title": "Short recurrence",
+      "description": "50,000 Park-Miller steps. Sum each state modulo 101.",
+      "replace": {
+        "2000000": "50000"
+      },
+      "expected": [
+        2502974,
+        2494535,
+        2506412,
+        2500957,
+        2492529
+      ]
+    },
+    {
+      "add": "square_sum",
+      "family": "Sequences",
+      "title": "Sum of shifted squares",
+      "description": "Sum 100,000 consecutive squares, reducing each square modulo 1009 before addition.",
+      "kernel": [
+        "def kernel(seed):",
+        "    total=I(0)",
+        "    for i in range(100000):",
+        "        total=total+((i+seed)*(i+seed))%1009",
+        "    return float(total)"
+      ],
+      "expected": [
+        50397450,
+        50397740,
+        50398248,
+        50398974,
+        50398909
+      ]
+    }
+  ]
+}

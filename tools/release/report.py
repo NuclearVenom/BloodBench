@@ -16,9 +16,6 @@ from PIL import Image
 
 LANGS = ("Blood", "C", "C++", "Rust", "Python", "JS")
 NAMES = dict(zip(LANGS, (*LANGS[:-1], "JavaScript")))
-TASKS = [f"W{i:02d}" for i in range(1, 32)]
-CONTROLS = ["S01", "S02", "S03"]
-ALL = TASKS + CONTROLS
 INK, MUTED, RULE, TINT = "152E43", "496479", "CFDDE3", "EFF5F7"
 RED, TEAL, BLUE, WHITE = "AE2645", "00756D", "315C97", "FFFFFF"
 W, H = 612, 840
@@ -44,13 +41,15 @@ def fmt(v):
 
 class Page:
     """Small PDF drawing vocabulary in points, with a top-left origin."""
-    def __init__(self, pdf, section):
+    def __init__(self, pdf, section, custom=False):
         self.ops = []
         self.images = []
         self.links = []
         pdf.append(self)
         self.rect(34, 26, 4, 15, RED)
-        self.text(45, 38, "BLOODBENCH   /   1.0.1", 10, INK, True)
+        self.text(45, 38, "BLOODBENCH   /   1.1.0", 10, INK, True)
+        if custom:
+            self.text(205, 38, "CUSTOM RUN", 9, RED, True)
         self.text(331, 38, section.upper(), 9, TEAL, True)
         self.text(547, 38, f"{len(pdf):02d}", 10, MUTED, True)
         self.rect(34, 52, 544, .8, RULE)
@@ -140,7 +139,7 @@ def save(pages, dest):
         kids.append(f"{ref} 0 R")
     objects[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
     objects[1] = f"<< /Type /Pages /Count {len(kids)} /Kids [{' '.join(kids)}] >>".encode()
-    info = add("<< /Title (BloodBench | Local benchmark results) /Creator (BloodBench 1.0.1) >>")
+    info = add("<< /Title (BloodBench | Local benchmark results) /Creator (BloodBench 1.1.0) >>")
     tmp = dest.with_suffix(".pdf.tmp")
     with tmp.open("wb") as f:
         f.write(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
@@ -167,16 +166,39 @@ def report(folder, dest, environment=None):
         return json.loads(path.read_text(encoding="utf-8-sig"))
     stats = rows("summary.csv")
     records = {(r["id"], r["language"]): r for r in stats}
-    workloads = {r["id"]: r for r in rows("workloads.csv")}
+    catalog = rows("workloads.csv")
+    workloads = {r["id"]:r for r in catalog}
+    by_key = {r["key"]:r["id"] for r in catalog}
+    plan = load(data/"suite.json") if (data/"suite.json").exists() else None
+    custom = plan is not None and plan["profile"]=="custom"
+    if plan:
+        check(len(plan["keys"]) == len(catalog) and set(by_key)==set(plan["keys"]),
+              "Task selection disagrees with workload catalogue")
+    else:
+        check(len(catalog)==34, "Missing run configuration for a nonstandard suite")
+    all_ids = list(workloads)
+    primary = [k for k in all_ids if k.startswith("W")]
+    controls = [k for k in all_ids if k.startswith("S")]
+    check(primary and len(by_key)==len(catalog)==len(all_ids)==len(controls)+len(primary),
+          "Invalid workload catalogue")
+    for k in controls:
+        key = workloads[k]["key"]
+        check(key.startswith("s_") and by_key.get("p_"+key[2:]) in primary,
+              "Unmatched serial control "+key)
+    programs = len(all_ids)*len(LANGS)
+    families = list(dict.fromkeys(workloads[k]["family"] for k in primary))
+    family_pages = math.ceil(len(families)/10)
+    control_pages = max(1, math.ceil(len(controls)/3))
+    first_detail = 3 + control_pages + family_pages
+    total_pages = first_detail - 1 + math.ceil(len(all_ids)/2)
     ratios = {(r["comparison"], r["field"]): r for r in rows("ratios.csv")}
-    check(set(workloads) == set(ALL), "Workload catalogue is incomplete")
-    check(len(stats) == 204 and set(records) == {(k,l) for k in ALL for l in LANGS},
-          "Reporting requires the complete 204-program suite")
+    check(len(stats) == programs and set(records) == {(k,l) for k in all_ids for l in LANGS},
+          "Missing or duplicate program summaries")
     with (data/"runs.jsonl").open(encoding="utf-8") as f:
         runs = [json.loads(line) for line in f]
-    check(len(runs) == 2448 and
+    check(len(runs) == 12*programs and
           {(r["block"],r["name"],r["lang"]) for r in runs} ==
-          {(b,workloads[k]["key"],l) for b in range(12) for k in ALL for l in LANGS},
+          {(b,workloads[k]["key"],l) for b in range(12) for k in all_ids for l in LANGS},
           "Missing, duplicate or unexpected launches")
     run_time = min(r["start"] for r in runs if r["block"] > 0)
     stamp = datetime.fromisoformat(run_time).strftime("%d %b %Y   /   %H:%M UTC")
@@ -206,14 +228,16 @@ def report(folder, dest, environment=None):
         r = ratios[lang+"/C",clock]
         v, low, high = [float(r[c]) for c in ("geometric_ratio","low","high")]
         field = clock + "_ms"
-        computed = geometric_mean(value(k,lang,field)/value(k,"C",field) for k in TASKS)
+        computed = geometric_mean(value(k,lang,field)/value(k,"C",field) for k in primary)
         check(math.isclose(computed,v,rel_tol=1e-7) and 0 < low <= high < math.inf,
               "Aggregate ratio disagrees with program results")
         return v, low, high
     def middle(lang, field):
-        return median(value(k,lang,field) for k in TASKS)
+        return median(value(k,lang,field) for k in primary)
     pages = []
-    p = Page(pages, "01    /    Timing")
+    def new_page(section):
+        return Page(pages,section,custom)
+    p = new_page("01    /    Timing")
     p.title("How long did the programs take?", f"{system}     /     {stamp}")
     p.text(34, 134, cpu, 11, INK, True)
     p.rect(34, 153, 544, 81, INK)
@@ -253,15 +277,18 @@ def report(folder, dest, environment=None):
             p.text(415,h+3,f"{v:.3f}     [{lo:.3f}, {hi:.3f}]",9,c,True,160)
         p.rect(34,y+29,544,.5,RULE)
     p.heading(641, "Reading this run")
-    p.note(661, "31 primary workloads and 3 paired controls ran in six languages. The first block checked five inputs.",
-           "Each of the 11 randomized blocks that followed timed 204 fresh commands, for 2,244 timed launches.",
-           "Each ratio uses the geometric mean of 31 task-level ratios of medians. Controls are excluded.",
+    p.note(661, f"Primary workloads: {len(primary)}   /   Serial controls: {len(controls)}   /   Languages: 6   /   Families: {len(families)}",
+           f"Each of the 11 randomized blocks timed {programs:,} fresh commands, for {11*programs:,} timed launches.",
+           "The ratios are geometric means of task-level ratios of medians. Serial controls are excluded.",
            "Intervals use 5,000 paired resamples of entire blocks. They reflect variation within this session.",
            "Computation measures the workload call. Whole-command time also includes process startup and exit.")
-    p.text(34,762,"02   Resources and scaling       03   Workload families       04   Images and tools       05–21   Program data",9,TEAL,True)
+    if custom:
+        p.text(34,745, "Custom suite "+plan["sha256"][:12]+"  /  See data/tasks.json for this run's configuration.",9,RED,True)
+    details = f"{first_detail:02d}" if first_detail==total_pages else f"{first_detail:02d}–{total_pages:02d}"
+    p.text(34,766,f"Resources   02     |     Families   {control_pages+2:02d}     |     Verification   {first_detail-1:02d}     |     Program data   {details}",9,TEAL,True)
 
-    p = Page(pages, "02    /    Resources")
-    p.title("Memory, CPU and build cost", "Each bar shows the median across the 31 primary workloads. Each chart has its own scale.")
+    p = new_page("02    /    Resources")
+    p.title("Memory, CPU and build cost", "Each bar summarizes the primary workloads using the median. Each chart has its own scale.")
     for i,(field,label) in enumerate(((mem,mem_name+"  /  MiB"),("CPU_pct","Process CPU  /  %"),
                                       ("build_or_check_ms","Build or check  /  ms"),("cycle_ms","First success  /  ms"))):
         x = 34 + i%2*279
@@ -274,58 +301,82 @@ def report(folder, dest, environment=None):
             p.rect(x+70,t-7,135,7,TINT)
             p.rect(x+70,t-7,135*v/max(.000001,max(vals)),7,RED if not j else BLUE)
             p.text(x+212,t,fmt(v),9,INK,False,49)
-    p.heading(513, "Parallel speedup    /    serial time divided by four-worker time")
-    labels = ["Escape times","Random walks","Trial division"]
-    for j,label in enumerate(labels):
-        x = 144+j*144
-        p.text(x,536,label,10,INK,True,136)
-        p.text(x,551,"Call          Command",8,MUTED,False,136)
-    for i,l in enumerate(LANGS):
-        y = 574+i*20
-        if i%2==0:
-            p.rect(34,y-13,544,19,TINT)
-        p.text(40,y,NAMES[l],9,INK,True)
-        for j,k in enumerate(CONTROLS):
-            for col,field in enumerate(("body_ms","wall_ms")):
-                v = value(k,l,field)/value(f"W{17+j}",l,field)
-                p.text(144+144*j+col*55,y,f"{v:.2f}×",9,TEAL if v>1 else MUTED,True,54)
-    p.note(708,"A speedup above 1 means the four-worker program finished sooner than its matched serial control.",
+    for start in range(0,len(controls),3):
+        group = controls[start:start+3]
+        if start:
+            p = new_page("02    /    Resources")
+            p.title("Additional worker comparisons", "Speedups relative to the same four shards evaluated sequentially.")
+            p.note(177,*[f'{k}   /   {workloads[k]["name"]}   /   {workloads[k]["description"]}' for k in group])
+        p.heading(513, "Parallel speedup    /    serial time divided by four-worker time")
+        labels = [workloads[k]["name"] for k in group]
+        for j,label in enumerate(labels):
+            x = 144+j*144
+            p.text(x,536,label,10,INK,True,136)
+            p.text(x,551,"Call       /       Command",8,MUTED,False,136)
+        for i,l in enumerate(LANGS):
+            y = 574+i*20
+            if i%2==0:
+                p.rect(34,y-13,544,19,TINT)
+            p.text(40,y,NAMES[l],9,INK,True)
+            for j,k in enumerate(group):
+                for col,field in enumerate(("body_ms","wall_ms")):
+                    v = value(k,l,field)/value(by_key["p_"+workloads[k]["key"][2:]],l,field)
+                    p.text(144+144*j+col*55,y,f"{v:.2f}×",9,TEAL if v>1 else MUTED,True,54)
+    if not controls:
+        p.heading(521,"Single-worker comparisons")
+        p.note(547,"This selection contains no serial controls. Add a Threads task to measure parallel speedup.",
+               "The program tables list elapsed time, CPU time and memory for each language separately.")
+    p.note(708,"A speedup above 1 means the four-worker program finished sooner than its matched serial control." if controls
+           else "Speedups require a matched four-worker and serial pair.",
            "CPU uses one logical processor as 100%. Concurrent work can exceed 100%.",
            "Linux peak resident memory and Windows peak committed job memory measure different resources.",
            "Build includes a syntax check for Python and JavaScript. First success includes generation, build and",
            "one smoke run. These automated durations do not measure human programming time.")
 
-    p = Page(pages, "03    /    Workloads")
-    p.title("Which tasks changed the picture?", "Each cell shows a geometric mean of median times divided by C on the same tasks.")
-    families = list(dict.fromkeys(workloads[k]["family"] for k in TASKS))
-    for j,field in enumerate(("body_ms","wall_ms")):
-        top = 146+j*310
-        p.heading(top,"Computation" if j==0 else "Whole command")
-        for a,l in enumerate(LANGS):
-            p.text(144+73*a,top+22,NAMES[l],9,INK,True,67)
-        for i,family in enumerate(families):
-            ks = [k for k in TASKS if workloads[k]["family"] == family]
-            y = top+46+23*i
-            p.text(34,y,family+"  ("+str(len(ks))+")",9,INK,True,101)
+    for start in range(0,len(families),10):
+        p = new_page("03    /    Workloads")
+        p.title("Which tasks changed the picture?", "Each cell shows a geometric mean of median times divided by C on the same tasks.")
+        for j,field in enumerate(("body_ms","wall_ms")):
+            top = 146+j*310
+            p.heading(top,"Computation" if j==0 else "Whole command")
             for a,l in enumerate(LANGS):
-                x = 139+73*a
-                r = geometric_mean(value(k,l,field)/value(k,"C",field) for k in ks)
-                bg,fg = (("DBF0EB",TEAL) if r < .95 else ("FBE4E8",RED) if r > 1.05 else (TINT,INK))
-                p.rect(x,y-14,70,21,bg)
-                p.text(x+5,y,f"{r:.2f}×",9,fg,True,61)
-    p.note(746, "Green means over 5% less time than C. Rose means over 5% more time. Brackets give task counts.",
-           "The 5% band is a visual guide, not a statistical test. Serial controls are excluded.")
+                p.text(144+73*a,top+22,NAMES[l],9,INK,True,67)
+            for i,family in enumerate(families[start:start+10]):
+                ks = [k for k in primary if workloads[k]["family"] == family]
+                y = top+46+23*i
+                p.text(34,y,family+"  ("+str(len(ks))+")",9,INK,True,101)
+                for a,l in enumerate(LANGS):
+                    x = 139+73*a
+                    r = geometric_mean(value(k,l,field)/value(k,"C",field) for k in ks)
+                    bg,fg = (("DBF0EB",TEAL) if r < .95 else ("FBE4E8",RED) if r > 1.05 else (TINT,INK))
+                    p.rect(x,y-14,70,21,bg)
+                    p.text(x+5,y,f"{r:.2f}×",9,fg,True,61)
+        p.note(746, "Green means over 5% less time than C. Rose means over 5% more time. Brackets give task counts.",
+               "The 5% band is a visual guide, not a statistical test. Serial controls are excluded.")
 
-    p = Page(pages, "04    /    Verification")
-    p.title("Images and toolchain", "These frames come from untimed checks performed on this machine.")
-    for i,(key,title) in enumerate((("spheres_blood","Ray casting"),("torus_blood","Sphere tracing"),
-                                    ("terrain_blood","Terrain projection"),("panel","Dashboard"),
-                                    ("grid","Toggle grid"),("scroll","Virtual list"))):
+
+    p = new_page("04    /    Verification")
+    renders = plan["renders"] if plan else ["spheres","torus","terrain"]
+    screens = plan["screens"] if plan else ["panel","grid","scroll"]
+    frames = [(k,k+"_blood") for k in renders]+[(k,k) for k in screens]
+    p.title("Images and toolchain" if frames else "Verification and toolchain",
+            "Checks are performed outside timed trials. The validation block uses seeds 7 through 11.")
+    for i,(key,filename) in enumerate(frames):
         x, y = 34+185*(i%3),148+175*(i//3)
-        p.image(folder/"checks"/(key+".png"),x,y,174)
-        p.text(x,y+133,title,10,INK,True,173)
-    p.note(467,"The three upper frames come from Blood. The suite compares every pixel across all six languages.",
-           "The lower row shows offscreen SDL interface tests with synthetic events. Display latency is excluded.")
+        p.image(folder/"checks"/(filename+".png"),x,y,174)
+        p.text(x,y+133,workloads[by_key[key]]["name"],10,INK,True,173)
+    if not frames:
+        p.heading(171,"Numerical verification")
+        p.note(196,"No original image checks apply to this selection.",
+               "Generated programs are checked against their task answers and across languages.",
+               "The result archive records the selected tasks, source checksums and input-specific answers.")
+    if custom:
+        p.heading(472, "Custom suite    /    "+plan["sha256"][:12])
+        p.note(492, f'Edited: {len(plan["edited"])}   /   Added: {len(plan["added"])}   /   Omitted originals: {len(plan["excluded"])}',
+               "Only selected, unchanged graphics tasks supply images. Task IDs are local to this run.")
+    else:
+        p.note(471,"The upper frames come from Blood. The suite compares every pixel across all six languages.",
+               "The lower row shows offscreen SDL interface tests with synthetic events. Display latency is excluded.")
     p.heading(523, "Machine and tools")
     for i,line in enumerate([system+"    /    "+cpu]+toolchain):
         p.text(34,546+20*i,str(line).strip()[:104],9.5,INK)
@@ -335,12 +386,18 @@ def report(folder, dest, environment=None):
            "of a language. Compare operating systems separately. See data/ for launch records and quartiles.",
            "The study DOI identifies the benchmark methodology. This PDF describes a separate local run.")
 
-    for start in range(0,len(ALL),2):
-        p = Page(pages, "05    /    Program data")
-        for slot,k in enumerate(ALL[start:start+2]):
+    for start in range(0,len(all_ids),2):
+        p = new_page("05    /    Program data")
+        for slot,k in enumerate(all_ids[start:start+2]):
             top = 84 + slot*337
             w = workloads[k]
-            p.text(34,top,k+"    /    "+w["family"].upper(),10,TEAL,True)
+            key = w["key"]
+            origin = "p_"+key[2:] if key.startswith("s_") else key
+            tag = ""
+            if custom:
+                kind = "ADDED" if origin in plan["added"] else "EDITED" if origin in plan["edited"] else "ORIGINAL"
+                tag = "   /   "+key+"   /   "+kind
+            p.text(34,top,k+"    /    "+w["family"].upper()+tag,10,TEAL,True)
             p.text(34,top+28,w["name"],18,INK,True)
             p.text(34,top+48,w["description"],9.5,MUTED)
             cols = [(113,"Call","body_ms"),(175,"Wall","wall_ms"),(239,"MiB",mem),
@@ -370,6 +427,7 @@ def report(folder, dest, environment=None):
         p.note(735, "Call and wall are median elapsed milliseconds. CPU ms is user plus system time. MiB shows "+mem_name.lower()+".",
                "Build and cycle are single measurements in milliseconds. Lines counts nonblank source lines.",
                "The marker is left of center when Blood takes less time than C. Position uses (ratio - 1) / (ratio + 1).")
+    check(len(pages)==total_pages,"Report pagination error")
     save(pages, dest)
     print(f"Report generated: {dest.name} ({len(pages)} pages)", flush=True)
 

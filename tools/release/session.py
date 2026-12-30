@@ -37,10 +37,14 @@ def run(script, total=0):
 
 
 def session(root):
+    subprocess.run([sys.executable,"-B","customize.py",str(root)],check=True)
+    suite = json.loads(Path("data/suite.json").read_text())
+    programs = suite["programs"]
     name = "Blood-Linux-full-"+stamp().strftime("%Y%m%d-%H%M%SZ")
     dest = root/"results"/name
     dest.mkdir()
-    status = dict(mode="full", kit="BloodBench-1.0.1", status="incomplete",
+    status = dict(mode="full", kit="BloodBench-1.1.0", status="incomplete",
+                  profile=suite["profile"],programs=programs,suite_sha256=suite["sha256"],
                   started_utc=stamp().isoformat(), blocks=11, workers=4)
     def checkpoint():
         (dest/"status.json").write_text(json.dumps(status,indent=2)+"\n")
@@ -49,15 +53,17 @@ def session(root):
     try:
         run("inventory.py")
         print("[4/6] Building and smoke-testing all workloads")
-        run("develop.py",204)
-        if len(Path("data/development.jsonl").read_text().splitlines()) != 204:
+        run("develop.py",programs)
+        if len(Path("data/development.jsonl").read_text().splitlines()) != programs:
             raise RuntimeError("Build failed. Inspect data/diagnostics.jsonl before rerunning.")
-        for ref in (root/"engine"/"src").glob("*/main.*"):
-            if ref.read_bytes() != (Path("src")/ref.parent.name/ref.name).read_bytes():
-                raise RuntimeError("Source mismatch: "+str(ref))
+        for src in Path("src").glob("*/main.*"):
+            custom = Path("reference")/src.parent.name/src.name
+            ref = custom if custom.exists() else root/"engine"/src
+            if ref.read_bytes() != src.read_bytes():
+                raise RuntimeError("Source mismatch: "+str(src))
         subprocess.run([sys.executable,"audit.py"],env={**os.environ,"OPENBLAS_NUM_THREADS":"1"},check=True)
         print("[5/6] One validation block and eleven timing blocks (six launches per task)")
-        run("trials.py",408)
+        run("trials.py",12*len(suite["keys"]))
         print("[6/6] Checking pixels and records, computing intervals and writing PDF")
         run("pixels.py")
         run("analysis.py")

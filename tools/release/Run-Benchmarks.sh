@@ -14,7 +14,7 @@ retry() {
         [[ "$answer" != [sS]* ]] || exit 3
     done
 }
-echo 'BloodBench 1.0.1   |   Linux x86-64   |   Blood 0.0.25'
+echo 'BloodBench 1.1.0   |   Linux x86-64   |   Blood 0.0.25'
 echo '[1/6] Checking this machine and the source manifest'
 [[ $(uname -sm) == "Linux x86_64" ]] || fail "Use a Linux x86-64 host."
 [[ -r /sys/fs/cgroup/cpu.stat ]] || fail "The study requires cgroup v2 CPU counters."
@@ -48,6 +48,7 @@ python3 -c 'import os,sys
 if not (3,11)<=sys.version_info[:2]<=(3,14): sys.exit("Use Python 3.11 through 3.14")
 if len(os.sched_getaffinity(0)) < 4: sys.exit("Allow at least four logical CPUs")'
 node -e 'process.exit(Number(process.versions.node.split(".")[0])<18 ? 1 : 0)' || fail "Use Node.js 18 or newer."
+(cd engine && python3 -B customize.py "$root" --check)
 echo '[2/6] Preparing the local Blood compiler and Python tools'
 cache="$root/.setup"
 mkdir -p "$cache"

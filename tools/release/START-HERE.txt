@@ -1,4 +1,4 @@
-BLOODBENCH 1.0.1   |   Blood 0.0.25   |   Ranasurya Ghosh
+BLOODBENCH 1.1.0   |   Blood 0.0.25   |   Ranasurya Ghosh
 
 Extract the complete folder to a writable local drive. Use one launcher.
 
@@ -28,9 +28,20 @@ starts from scratch. Keep the whole extracted directory together.
 After a successful run, open results/<run>/BloodBench-results.pdf. The adjacent
 results/<run>.zip includes the same PDF, measurements, checks, machine details,
 status and checksums. No result is uploaded. Review the contents before sharing.
-Only use mode full and status complete. Each complete run has 204 programs,
+Only use mode full and status complete. The standard suite has 204 programs,
 204 validation launches and 2,244 timed launches. Linux peak RSS differs from
 Windows peak job commit. Build and first-run durations are automated metrics.
+
+CUSTOM TASKS
+
+Read CUSTOMIZING.md before editing tasks.json beside the launcher. Copy
+examples/short.json over tasks.json to try a smaller run with one edited
+task and one new task. Run the same launcher. Save {} in tasks.json to
+restore the standard suite. Leave engine/ and examples/ unchanged. Review
+custom plans as executable code and run only those you trust.
+
+The PDF adjusts to the active tasks. Custom sessions have a CUSTOM RUN
+label and a suite fingerprint. Check data/suite.json before comparing runs.
 
 Study author        Ranasurya Ghosh
 ORCID               https://orcid.org/0009-0002-3733-9545

@@ -1,4 +1,7 @@
 """Verify the release reports against the original, independently audited sessions."""
+import csv
+import json
+import math
 from pathlib import Path
 import tempfile
 import shutil
@@ -34,12 +37,30 @@ def check_footer(page, pdf_page):
 
 def inspect(path):
     reader = PdfReader(path, strict=True)
-    assert len(reader.pages) == 21
+    data = Path(path).parent/"data"
+    custom = False
+    if (data/"suite.json").is_file():
+        plan = json.loads((data/"suite.json").read_text())
+        custom = plan["profile"]=="custom"
+        with (data/"workloads.csv").open(encoding="utf-8",newline="") as f:
+            rows = list(csv.DictReader(f))
+        main = [r for r in rows if r["id"].startswith("W")]
+        controls = len(rows)-len(main)
+        families = len({r["family"] for r in main})
+        count = len(rows)
+        images = len(plan["renders"])+len(plan["screens"])
+        start = 2 + max(1,math.ceil(controls/3)) + math.ceil(families/10)
+    else:
+        count, images, start = 34, 6, 4
+    n = start + math.ceil(count/2)
+    assert len(reader.pages) == n
     with fitz.open(path) as doc:
         assert not doc.is_repaired
-        assert len(doc[3].get_images()) == 6
+        assert len(doc[start-1].get_images()) == images
+        assert f"{count*66:,} timed launches" in doc[0].get_text()
         for page in doc:
             check_footer(page, reader.pages[page.number])
+            assert ("CUSTOM RUN" in page.get_text()) == custom
             pix = page.get_pixmap()
             assert not pix.is_unicolor
             for block in page.get_text("dict", flags=0)["blocks"]:
@@ -48,11 +69,19 @@ def inspect(path):
                         rect = fitz.Rect(s["bbox"])
                         assert rect in page.rect, (page.number, rect, s["text"])
                         assert rect.x1 < 593 and rect.x0 > 15, (page.number, rect, s["text"])
-        body = "".join(p.get_text() for p in list(doc)[4:])
-        assert all(body.count(x) == 34 for x in ["JavaScript", "Python", "Rust", "C++"])
-        assert all(("W%02d" % k) in body for k in range(1, 32))
-        assert all(("S%02d" % k) in body for k in range(1, 4))
-    print("Verified 21 author credits, 63 links, 6 images and all program tables:", path.name)
+        body = "".join(p.get_text() for p in list(doc)[start:])
+        if custom:
+            for r in rows:
+                assert r["name"] in body and r["key"] in body
+            assert plan["sha256"][:12] in doc[0].get_text()
+        else:
+            assert n==21 and count==34 and images==6
+            assert all(("W%02d" % k) in body for k in range(1,32))
+            assert all(("S%02d" % k) in body for k in range(1,4))
+        for p in list(doc)[start:]:
+            for column in ("JavaScript","Python","Rust","C++"):
+                assert column in p.get_text()
+    print(f"Verified {n} author credits, {3*n} links, {images} images and {count} task tables:",path.name)
 
 
 def fixtures():

@@ -2,7 +2,7 @@ name: Package BloodBench
 on:
   push:
     branches: [main]
-    paths: ['releases/v1.0.1.md', 'tools/release/**']
+    paths: ['releases/v1.1.0.md', 'tools/release/**']
   workflow_dispatch:
 
 permissions:
@@ -11,10 +11,12 @@ permissions:
 jobs:
   verify:
     env:
-      FULL_TEST: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish BloodBench v1.0.1' }}
+      FULL_TEST: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish BloodBench v1.1.0' }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04, windows-2025]
+        suite: [standard, expanded]
         include:
           - os: ubuntu-24.04
             platform: Linux
@@ -53,23 +55,25 @@ jobs:
           $clang.DirectoryName >> $env:GITHUB_PATH
       - name: Run and verify a fresh native benchmark
         if: env.FULL_TEST == 'true'
-        run: python -u tools/release/build.py --native
+        run: python -u tools/release/build.py --native --example ${{ matrix.suite }}
       - name: Record the verified native archive checksum
+        if: matrix.suite == 'standard'
         shell: bash
         run: |
           cd dist
-          sha256sum BloodBench-1.0.1-${{ matrix.platform }}-x64.zip > ${{ matrix.platform }}.sha256
+          sha256sum BloodBench-1.1.0-${{ matrix.platform }}-x64.zip > ${{ matrix.platform }}.sha256
       - uses: actions/upload-artifact@v6
+        if: matrix.suite == 'standard'
         with:
           name: kit-${{ matrix.platform }}
           path: |
-            dist/BloodBench-1.0.1-${{ matrix.platform }}-x64.zip
+            dist/BloodBench-1.1.0-${{ matrix.platform }}-x64.zip
             dist/${{ matrix.platform }}.sha256
           compression-level: 0
           if-no-files-found: error
   publish:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish BloodBench v1.0.1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish BloodBench v1.1.0'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -89,11 +93,11 @@ jobs:
           cat Linux.sha256 Windows.sha256 > SHA256SUMS
           sha256sum -c SHA256SUMS
           test "$(find . -maxdepth 1 -type f -name '*.zip' | wc -l)" -eq 2
-      - name: Publish v1.0.1 at this tested revision
+      - name: Publish v1.1.0 at this tested revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          gh release create v1.0.1 dist/*.zip dist/SHA256SUMS \
-            --target "$GITHUB_SHA" --title "BloodBench 1.0.1 | Linked study credits on every report page" \
-            --notes-file releases/v1.0.1.md
+          gh release create v1.1.0 dist/*.zip dist/SHA256SUMS \
+            --target "$GITHUB_SHA" --title "BloodBench 1.1.0 | Custom workloads and adaptive PDF reports" \
+            --notes-file releases/v1.1.0.md
