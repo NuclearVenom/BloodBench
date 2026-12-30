@@ -4,11 +4,38 @@
 
 **Zenodo DOI** [10.5281/zenodo.25756460](https://doi.org/10.5281/zenodo.25756460) · **Author ORCID** [0009-0002-3733-9545](https://orcid.org/0009-0002-3733-9545)
 
-[Read the paper · 58 pages](paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Download the PDF](https://github.com/NuclearVenom/BloodBench/raw/refs/heads/main/paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Run the suite](#run-the-benchmarks) · [Verify the results](#verify-the-results) · [Cite this work](#citation)
+[Read the paper · 58 pages](paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Download the PDF](https://github.com/NuclearVenom/BloodBench/raw/refs/heads/main/paper/Blood-0.0.25-Ranasurya-Ghosh.pdf) · [Download and run](#run-bloodbench-on-your-machine) · [Verify the results](#verify-the-results) · [Cite this work](#citation)
 
 | Languages | Workload families | Primary tasks | Serial controls | Programs per host | Timed launches |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | 6 | 10 | 31 | 3 | 204 | 4,488 |
+
+## Run BloodBench on your machine
+
+Download the [v1.0.0 release](https://github.com/NuclearVenom/BloodBench/releases/tag/v1.0.0) for your system and extract the entire ZIP into a writable folder. Each package includes all 204 program sources, dependency checks, a launcher, analysis code and a PDF generator.
+
+| Download | Start a full run |
+|---|---|
+| [Windows 10/11 x64 ZIP](https://github.com/NuclearVenom/BloodBench/releases/download/v1.0.0/BloodBench-1.0.0-Windows-x64.zip) | Double-click **Run-Benchmarks.cmd** |
+| [Linux x86-64 ZIP](https://github.com/NuclearVenom/BloodBench/releases/download/v1.0.0/BloodBench-1.0.0-Linux-x64.zip) | Open a terminal in the extracted folder and run `bash Run-Benchmarks.sh` |
+
+**Open `results/<run>/BloodBench-results.pdf` when the benchmark finishes.** The 21-page report uses only that run's measurements. It includes timing charts and 95% intervals, resource and build costs, four-worker speedups, workload comparisons, three rendered scenes, three GUI frames and tables for all 204 programs. The adjacent `results/<run>.zip` contains the report, raw records, CSV summaries, machine details, verification outputs and checksums. No results are uploaded.
+
+<details>
+<summary><strong>Requirements, recovery and verification</strong></summary>
+
+- Use an x86-64-v3 CPU with at least four available logical processors. Allow at least 4 GiB of working space, plus room for any missing system tools. Plug in, close unrelated workloads and keep the same power profile across comparisons.
+- First setup needs internet. Windows includes CPython 3.12.10, fetches about 276 MiB of verified packages and offers missing Visual C++ build tools, the Windows SDK and LLVM via WinGet. System tools may need several additional GiB and administrator approval.
+- Linux targets Debian 12+ and Ubuntu 24.04+ with cgroup v2, Python 3.11–3.14, Node.js 18+, npm, Rust, GCC/G++, Clang and SDL2. The launcher offers missing system packages through APT, checks the Blood 0.0.25 archive and creates a local Python environment. System tool versions can differ from the published study.
+- If setup pauses, restore connectivity and press **Enter** to retry or **S** to exit. Rerun the launcher to reuse the cache. Interrupted timing sessions restart from scratch to keep measurement blocks together.
+- Check [SHA256SUMS](https://github.com/NuclearVenom/BloodBench/releases/download/v1.0.0/SHA256SUMS) against `sha256sum <filename>` on Linux or `Get-FileHash <filename> -Algorithm SHA256` in PowerShell. Inspect the scripts before running them.
+- Each machine produces 2,244 timed launches plus 204 validation launches. The paper’s 4,488 timed launches span **two** machines. Use results only when `status.json` says `full` and `complete`. Review hardware details before sharing and keep local logs private.
+
+</details>
+
+![BloodBench example PDF showing timing ratios, verified 3D and GUI images, and individual program tables](docs/figures/report-preview.png)
+
+*Three pages generated from the archived Linux session. Your report uses the measurements and images from your own run.*
 
 ## Key findings
 
@@ -148,6 +175,8 @@ Each host has **2,448 launch records**, including 204 verification launches and 
 
 ## Run the benchmarks
 
+For a full run with an automatic PDF, use the [one-command release kits](#run-bloodbench-on-your-machine). The instructions below reproduce the original study using the archived runners. They write raw results separately.
+
 [Download the repository ZIP](https://github.com/NuclearVenom/BloodBench/archive/refs/heads/main.zip) and extract it, or clone the repository.
 
 ```sh
@@ -187,6 +216,12 @@ sh reproduce.sh
 ```
 
 The script creates a new `repeat.*` directory, installs Koffi via `npm ci`, builds the measurement and SDL helpers, then runs the full suite. Look for `data/summary.csv`, `data/runs.jsonl`, `data/ratios.csv` and `checks/` inside that new directory. The original measurements remain in place.
+
+### Build the release kits from source
+
+Use Python 3.12 from the repository root. Run `python tools/release/build.py` to create both ZIPs and their `SHA256SUMS` in `dist/` using the standard library. The [builder](tools/release/build.py) verifies the archived source manifests before packaging. It keeps the study data unchanged. ZIP compression can differ by platform, so use the release checksums to verify official downloads.
+
+For the optional PDF tests, install Pillow 12.1.1, PyMuPDF 1.26.6 and pypdf 5–7. Run `python tools/release/build.py --test` to check reports from both archived sessions, or `python tools/release/build.py --native` on a provisioned host to benchmark and check a freshly extracted kit. [Report source](tools/release/report.py) · [Release notes](releases/v1.0.0.md)
 
 ## Verify the results
 
