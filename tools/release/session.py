@@ -40,7 +40,7 @@ def session(root):
     name = "Blood-Linux-full-"+stamp().strftime("%Y%m%d-%H%M%SZ")
     dest = root/"results"/name
     dest.mkdir()
-    status = dict(mode="full", kit="BloodBench-1.0.0", status="incomplete",
+    status = dict(mode="full", kit="BloodBench-1.0.1", status="incomplete",
                   started_utc=stamp().isoformat(), blocks=11, workers=4)
     def checkpoint():
         (dest/"status.json").write_text(json.dumps(status,indent=2)+"\n")

@@ -1,4 +1,4 @@
-BLOODBENCH 1.0.0   |   Blood 0.0.25   |   Ranasurya Ghosh
+BLOODBENCH 1.0.1   |   Blood 0.0.25   |   Ranasurya Ghosh
 
 Extract the complete folder to a writable local drive. Use one launcher.
 
@@ -32,5 +32,7 @@ Only use mode full and status complete. Each complete run has 204 programs,
 204 validation launches and 2,244 timed launches. Linux peak RSS differs from
 Windows peak job commit. Build and first-run durations are automated metrics.
 
+Study author        Ranasurya Ghosh
+ORCID               https://orcid.org/0009-0002-3733-9545
 Study and citation  https://doi.org/10.5281/zenodo.25756460
 Source and issues   https://github.com/NuclearVenom/BloodBench

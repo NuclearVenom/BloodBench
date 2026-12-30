@@ -9,6 +9,27 @@ from pypdf import PdfReader
 from report import report
 
 ROOT = Path(__file__).resolve().parents[2]
+EXPECTED_LINKS = {
+    "https://github.com/NuclearVenom/BloodBench": "github.com/NuclearVenom/BloodBench",
+    "https://orcid.org/0009-0002-3733-9545": "0009-0002-3733-9545",
+    "https://doi.org/10.5281/zenodo.25756460": "10.5281/zenodo.25756460",
+}
+
+
+def check_footer(page, pdf_page):
+    footer = fitz.Rect(30, 792, 582, 829)
+    assert page.get_textbox(footer).count("Ranasurya Ghosh") == 1, page.number
+    links = page.get_links()
+    assert len(links) == 3 and {l["uri"] for l in links} == set(EXPECTED_LINKS)
+    for link in links:
+        box = link["from"]
+        assert link["kind"] == fitz.LINK_URI and box in footer
+        assert EXPECTED_LINKS[link["uri"]] in page.get_textbox(box)
+        assert not any(box.intersects(other["from"]) for other in links if link != other)
+    # Check the embedded annotations independently of viewer URL detection.
+    annotations = [a.get_object() for a in pdf_page["/Annots"]]
+    assert all(a["/Subtype"] == "/Link" and a["/A"]["/S"] == "/URI" for a in annotations)
+    assert {a["/A"]["/URI"] for a in annotations} == set(EXPECTED_LINKS)
 
 
 def inspect(path):
@@ -18,6 +39,7 @@ def inspect(path):
         assert not doc.is_repaired
         assert len(doc[3].get_images()) == 6
         for page in doc:
+            check_footer(page, reader.pages[page.number])
             pix = page.get_pixmap()
             assert not pix.is_unicolor
             for block in page.get_text("dict", flags=0)["blocks"]:
@@ -30,7 +52,7 @@ def inspect(path):
         assert all(body.count(x) == 34 for x in ["JavaScript", "Python", "Rust", "C++"])
         assert all(("W%02d" % k) in body for k in range(1, 32))
         assert all(("S%02d" % k) in body for k in range(1, 4))
-    print("Verified PDF, 21 pages, 6 images and all program tables:", path.name)
+    print("Verified 21 author credits, 63 links, 6 images and all program tables:", path.name)
 
 
 def fixtures():

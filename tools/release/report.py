@@ -22,6 +22,9 @@ ALL = TASKS + CONTROLS
 INK, MUTED, RULE, TINT = "152E43", "496479", "CFDDE3", "EFF5F7"
 RED, TEAL, BLUE, WHITE = "AE2645", "00756D", "315C97", "FFFFFF"
 W, H = 612, 840
+REPOSITORY = "https://github.com/NuclearVenom/BloodBench"
+ORCID = "https://orcid.org/0009-0002-3733-9545"
+DOI = "https://doi.org/10.5281/zenodo.25756460"
 
 
 def check(ok, reason):
@@ -44,15 +47,29 @@ class Page:
     def __init__(self, pdf, section):
         self.ops = []
         self.images = []
+        self.links = []
         pdf.append(self)
         self.rect(34, 26, 4, 15, RED)
-        self.text(45, 38, "BLOODBENCH   /   1.0.0", 10, INK, True)
+        self.text(45, 38, "BLOODBENCH   /   1.0.1", 10, INK, True)
         self.text(331, 38, section.upper(), 9, TEAL, True)
         self.text(547, 38, f"{len(pdf):02d}", 10, MUTED, True)
         self.rect(34, 52, 544, .8, RULE)
-        self.rect(34, 799, 544, .8, RULE)
-        self.text(34, 817, "BLOOD 0.0.25    /    LOCAL BENCHMARK", 8, MUTED, True)
-        self.text(331, 817, "Method   doi.org/10.5281/zenodo.25756460", 8, MUTED)
+        self.footer()
+
+    def footer(self):
+        """Credit the study author while keeping the current run's origin clear."""
+        self.rect(34, 790, 544, .8, RULE)
+        self.text(34, 805, "STUDY AUTHOR", 7.5, MUTED, True)
+        self.text(34, 820, "Ranasurya Ghosh", 10, INK, True, 103)
+        for x, width, label, uri, value in (
+            (143, 173, "GITHUB", REPOSITORY, REPOSITORY.removeprefix("https://")),
+            (326, 107, "ORCID", ORCID, ORCID.removeprefix("https://orcid.org/")),
+            (443, 135, "ZENODO DOI", DOI, DOI.removeprefix("https://doi.org/")),
+        ):
+            self.text(x, 805, label, 7.5, MUTED, True)
+            self.text(x, 820, value, 9, TEAL, True, width)
+            # PDF annotations start at the lower left. Include both lines.
+            self.links.append((x-2, H-825, x+width+2, H-795, uri))
 
     def rect(self, x, y, w, h, fill):
         self.ops.append(f"{color(fill)} rg {x:.3f} {H-y-h:.3f} {w:.3f} {h:.3f} re f")
@@ -110,13 +127,20 @@ def save(pages, dest):
                          "/ColorSpace /DeviceRGB /BitsPerComponent 8", data)
             images.append(f"/I{i} {ref} 0 R")
         body = stream("", zlib.compress("\n".join(page.ops).encode("ascii")))
+        links = []
+        for x0, y0, x1, y1, uri in page.links:
+            # Hex strings preserve the literal URI without PDF delimiter escaping.
+            link = add(f"<< /Type /Annot /Subtype /Link /Rect [{x0} {y0} {x1} {y1}] "
+                       f"/Border [0 0 0] /A << /S /URI /URI <{uri.encode('ascii').hex()}> >> >>")
+            links.append(f"{link} 0 R")
         ref = add(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Contents {body} 0 R "
+                  f"/Annots [{' '.join(links)}] "
                   "/Resources << /Font << /F0 3 0 R /F1 4 0 R >> "
                   f"/XObject << {' '.join(images)} >> >> >>")
         kids.append(f"{ref} 0 R")
     objects[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
     objects[1] = f"<< /Type /Pages /Count {len(kids)} /Kids [{' '.join(kids)}] >>".encode()
-    info = add("<< /Title (BloodBench | Local benchmark results) /Creator (BloodBench 1.0.0) >>")
+    info = add("<< /Title (BloodBench | Local benchmark results) /Creator (BloodBench 1.0.1) >>")
     tmp = dest.with_suffix(".pdf.tmp")
     with tmp.open("wb") as f:
         f.write(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")

@@ -14,7 +14,7 @@ retry() {
         [[ "$answer" != [sS]* ]] || exit 3
     done
 }
-echo 'BloodBench 1.0.0   |   Linux x86-64   |   Blood 0.0.25'
+echo 'BloodBench 1.0.1   |   Linux x86-64   |   Blood 0.0.25'
 echo '[1/6] Checking this machine and the source manifest'
 [[ $(uname -sm) == "Linux x86_64" ]] || fail "Use a Linux x86-64 host."
 [[ -r /sys/fs/cgroup/cpu.stat ]] || fail "The study requires cgroup v2 CPU counters."

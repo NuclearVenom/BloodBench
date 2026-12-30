@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DIST = ROOT/"dist"
 STUDY = ROOT/"study"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 REPORT = "BloodBench-results.pdf"
 
 
@@ -78,7 +78,7 @@ def windows(root):
     runner = engine/"runner.py"
     text = runner.read_text(encoding="utf-8")
     text = patch(text, "output=here/'results'", "output=here.parent/'results'")
-    text = patch(text, "kit='native-windows-3'", "kit='BloodBench-1.0.0'")
+    text = patch(text, "kit='native-windows-3'", "kit='BloodBench-1.0.1'")
     text = patch(text, "                py('verify_data.py')", """                py('verify_data.py')
                 checkpoint()
                 echo('Writing the PDF from this session...')
